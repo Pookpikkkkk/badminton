@@ -46,15 +46,29 @@ function viewSetup(){
 
 /* ===== หน้าจอ: การ์ดสนาม ===== */
 function courtCard(c,i,n){
-  if(!c.p.length){
-    return `<div class="card court"><h2>สนาม ${i+1} <span class="mu">ว่าง</span></h2>${ct([],[])}
-<div class="row"><button class="p" ${n===4?'':'disabled'} onclick="assign(${i})">ส่งที่เลือกเข้าสนาม (${n}/4)</button>
-<button ${waiting().length<4?'disabled':''} onclick="auto(${i})">อัตโนมัติ (รอนานสุด)</button>
+  /* จบเกมแล้ว → เลือกคนออก / เล่นต่อ */
+  if(c.fin){
+    const out=c.out||[];
+    const picks=c.p.map(id=>`<span class="chip${out.includes(id)?' x':''}" onclick="tog(${i},${id})">${nm(id)}<small>${out.includes(id)?'⬅ ออก':'อยู่ เล่นต่อ'}</small></span>`).join('');
+    return `<div class="card court"><h2>สนาม ${i+1} <span class="mu">จบเกม — เลือกคนออก</span></h2>
+${ct([c.p[0],c.p[1]],[c.p[2],c.p[3]])}
+<p class="mu" style="margin:0 0 8px">แตะชื่อเพื่อเลือก <b>ออก</b> (กลับเข้าคิว) หรือ <b>เล่นต่อ</b> อีกรอบ · เลือก ${out.length}/4 คน</p>
+<div class="picks">${picks}</div>
+<div class="row"><button class="s" onclick="allOut(${i})">✅ เลือกออกทั้งหมด</button><button class="s" onclick="noneOut(${i})">⏸ อยู่เล่นต่อทั้งหมด</button></div>
+<button class="p full" onclick="finDone(${i})">ยืนยัน · ออก ${out.length} คน · เล่นต่อ ${4-out.length} คน</button></div>`;
+  }
+
+  const k=filled(c),d=4-k;
+  if(k<4){
+    const lbl=n>d?`ส่ง ${d} คนแรกเข้าสนาม (เลือกไว้ ${n} คน)`:`ส่งที่เลือกเข้าสนาม (${n}/${d})`;
+    return `<div class="card court"><h2>สนาม ${i+1} <span class="mu">${k?`มีคนค้างอยู่ ${k}/4`:'ว่าง'}</span></h2>${ct([c.p[0],c.p[1]],[c.p[2],c.p[3]])}
+<div class="row"><button class="p" ${n<d?'disabled':''} onclick="assign(${i})">${lbl}</button>
+<button ${waiting().length<d?'disabled':''} onclick="auto(${i})">อัตโนมัติ (รอนานสุด)</button>
 <button class="s" ${S.courts.length<2?'disabled':''} onclick="delCourt(${i})">🗑 ลบสนาม</button></div></div>`;
   }
   return `<div class="card court"><h2>สนาม ${i+1} <span class="tm" data-t="${c.t}">${fmt(Date.now()-c.t)}</span></h2>
 ${ct([c.p[0],c.p[1]],[c.p[2],c.p[3]])}
-<button class="p full" onclick="done(${i})">จบเกม / ออกจากสนาม</button></div>`;
+<button class="p full" onclick="done(${i})">จบเกม / เลือกคนออกจากสนาม</button></div>`;
 }
 
 /* ===== หน้าจอ: จัดคิว ===== */
