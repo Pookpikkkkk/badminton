@@ -1,0 +1,93 @@
+/* =========================================================
+   render.js — หน้าจอและเทมเพลต HTML ทั้งหมด
+   ========================================================= */
+
+/* ===== องค์ประกอบย่อย ===== */
+
+/* แถบเพิ่มรายชื่อ (ใส่ 2 ช่อง = มาเป็นคู่) */
+const addBar=lbl=>`<div class="row"><input id="n1" placeholder="${lbl||'ชื่อผู้เล่น'}" autocomplete="off"><input id="n2" placeholder="ชื่อคู่ (ถ้ามา เป็นคู่)" autocomplete="off"><button class="p" id="addb">เพิ่ม</button></div>`;
+
+/* ผูก event ของแถบเพิ่มรายชื่อ */
+function bind(){
+  const i=document.getElementById('n1');
+  if(!i)return;
+  const j=document.getElementById('n2');
+  const go=()=>add(i.value,j.value);
+  document.getElementById('addb').onclick=go;
+  i.onkeydown=j.onkeydown=e=>{if(e.key==='Enter')go()};
+  i.focus();
+}
+
+/* กล่องทีม A / B */
+const tteam=(t,arr)=>`<div class="team ${t}"><b>ทีม ${t}</b> <span class="mu">(${arr.length}/2)</span><br>${arr.map(id=>`<span class="chip sm">${nm(id)}<button onclick="clk(${id})">✕</button></span>`).join(' ')||'<span class="mu">ยังไม่เลือก</span>'}${arr.length===2&&P(arr[0]).pair!==arr[1]?` <button class="s" onclick="link(${arr[0]},${arr[1]})">🔗 ผูกเป็นคู่ประจำ</button>`:''}</div>`;
+
+/* แผนภาพสนามแบดมินตัน */
+function ct(a,b){
+  const s=(id,t)=>id?`<div class="sl ${t}">${nm(id)}</div>`:'<div class="sl e">ว่าง</div>';
+  return `<div class="ctl"><span class="A">ทีม A</span></div><div class="ct"><svg viewBox="0 0 61 134" preserveAspectRatio="none"><g fill="none" stroke="#fff" stroke-width=".8"><rect x=".5" y=".5" width="60" height="133"/><path d="M4.6 0V134M56.4 0V134M0 7.6H61M0 126.4H61M4.6 47.2H56.4M4.6 86.8H56.4M30.5 0V47.2M30.5 86.8V134"/></g><path d="M0 67H61" stroke="#fff" stroke-width="2" stroke-dasharray="2 1.5"/></svg><div class="g">${s(a[0],'A')}${s(a[1],'A')}${s(b[0],'B')}${s(b[1],'B')}</div></div><div class="ctl"><span class="B">ทีม B</span></div>`;
+}
+
+/* ===== หน้าจอ: ตั้งรายชื่อ ===== */
+function viewSetup(){
+  const done=new Set();
+  const chips=S.players.map(p=>{
+    if(done.has(p.id))return'';
+    done.add(p.id);
+    const q=p.pair&&P(p.pair);
+    if(q)done.add(q.id);
+    return `<span class="chip">${esc(p.name)}${q?' & '+esc(q.name):''}<button onclick="del(${p.id})${q?';del('+q.id+')':''}" aria-label="ลบ">✕</button></span>`;
+  }).join('');
+  return `<h1>🏸 จัดคิวแบดมินตัน</h1>
+<div class="card"><h2>ใส่ชื่อผู้เล่น (${S.players.length} คน)</h2>${addBar('ชื่อผู้เล่น (หรือคนที่ 1 ของคู่)')}
+<p class="mu">ใส่ 2 ช่อง = ลงชื่อเป็นคู่ จะถูกจัดลงสนามด้วยกันเสมอ · ช่องเดียว = คนเดี่ยว · กด Enter เพื่อเพิ่ม</p>
+<div class="chips">${chips||'<span class="mu">ยังไม่มีผู้เล่น</span>'}</div>
+<div class="row"><button class="p" ${S.players.length<4?'disabled':''} onclick="start()">เริ่มจัดคิว →</button><span class="mu">ต้องมีอย่างน้อย 4 คน (ปกติ ~24 คน, 3 สนาม)</span></div></div>`;
+}
+
+/* ===== หน้าจอ: การ์ดสนาม ===== */
+function courtCard(c,i,n){
+  if(!c.p.length){
+    return `<div class="card court"><h2>สนาม ${i+1} <span class="mu">ว่าง</span></h2>${ct([],[])}
+<div class="row"><button class="p" ${n===4?'':'disabled'} onclick="assign(${i})">ส่งที่เลือกเข้าสนาม (${n}/4)</button>
+<button ${waiting().length<4?'disabled':''} onclick="auto(${i})">อัตโนมัติ (รอนานสุด)</button>
+<button class="s" ${S.courts.length<2?'disabled':''} onclick="delCourt(${i})">🗑 ลบสนาม</button></div></div>`;
+  }
+  return `<div class="card court"><h2>สนาม ${i+1} <span class="tm" data-t="${c.t}">${fmt(Date.now()-c.t)}</span></h2>
+${ct([c.p[0],c.p[1]],[c.p[2],c.p[3]])}
+<button class="p full" onclick="done(${i})">จบเกม / ออกจากสนาม</button></div>`;
+}
+
+/* ===== หน้าจอ: จัดคิว ===== */
+function viewPlay(){
+  const u=units(),n=sel().length;
+  const playing=S.players.filter(p=>p.st==='p').length;
+  return `<header class="hdr"><div><h1>🏸 จัดคิวแบดมินตัน</h1>
+<div class="stats"><span>🟢 กำลังเล่น ${playing}</span><span>⏳ รอคิว ${waiting().length}</span><span>👥 ทั้งหมด ${S.players.length}</span></div></div>
+<div class="hdr-a"><button class="p" onclick="S.phase='bill';save();render()">💰 สรุปค่าใช้จ่าย</button><button onclick="S.phase='setup';save();render()">แก้ไขรายชื่อ</button><button class="dn" onclick="reset()">ล้างทั้งหมด</button></div></header>
+
+<div class="row mb"><button class="p" onclick="addCourt()">+ เพิ่มสนาม</button><span class="mu">มี ${S.courts.length} สนาม · ลบได้เฉพาะสนามที่ว่าง</span></div>
+<div class="courts">${S.courts.map((c,i)=>courtCard(c,i,n)).join('')}</div>
+
+<div class="card"><h2>จัดทีมเอง</h2><div class="tray">${tteam('A',S.A)}${tteam('B',S.B)}</div>
+<h2 style="margin-top:14px">คิวรอ (${waiting().length} คน) — รอนานสุดอยู่บนสุด</h2>
+<p class="mu" style="margin:0 0 6px">เพิ่มคนที่มาทีหลัง:</p>${addBar('ชื่อผู้เล่นใหม่')}
+<div class="q">${u.map((g,i)=>{
+  const k=sel().includes(g[0].id)?(S.A.includes(g[0].id)?'A':'B'):'';
+  return `<div class="pl ${k?'s':''}" onclick="clk(${g[0].id})"><span class="n">${k||i+1}</span><span><b>${g.map(p=>esc(p.name)).join(' & ')}</b><small>รอ <span class="w1" data-t="${g[0].since}">${fmt(Date.now()-g[0].since)}</span> · เล่นแล้ว ${g.map(p=>p.games).join('/')} เกม</small>${g.length>1?` <button class="s" onclick="event.stopPropagation();unlink(${g[0].id})">แยกคู่</button>`:''}</span></div>`;
+}).join('')||'<span class="mu">ไม่มีผู้เล่นรอ</span>'}</div>
+<p class="mu" style="margin-bottom:0">กำลังเล่น ${playing} คน · ทั้งหมด ${S.players.length} คน</p></div>`;
+}
+
+/* ===== แสดงผลหลัก ===== */
+function render(){
+  const a=document.getElementById('app');
+  if(S.phase==='bill'){bill();return}
+  if(S.phase==='setup'){a.innerHTML=viewSetup();bind();return}
+  a.innerHTML=viewPlay();
+  bind();
+}
+
+/* อัปเวลาบนจอทุกวินาที */
+setInterval(()=>{document.querySelectorAll('[data-t]').forEach(e=>e.textContent=fmt(Date.now()-(+e.dataset.t)))},1000);
+
+render();

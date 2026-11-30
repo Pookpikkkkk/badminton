@@ -1,0 +1,148 @@
+/* =========================================================
+   style.css — ธีมและเลย์เอาต์ของแอปจัดคิวแบดมินตัน
+   ========================================================= */
+
+/* ===== ตัวแปรสี ===== */
+:root{
+--bg:#fff8f3;--card:#fff;--tx:#26203a;--mu:#7d7695;--ac:#7c3aed;--ac2:#f2ebff;--bd:#ece4fb;
+--wa:#f08c00;--sel:#fff3bf;--A:#1971c2;--B:#e64980;
+--g1:#ffe1ee;--g2:#d9f7ec;--g3:#fff3c4;--sh:0 8px 24px rgba(90,60,160,.10);
+--grad:linear-gradient(135deg,#8b5cf6,#ec4899);
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){
+--bg:#151022;--card:#211a33;--tx:#f2edff;--mu:#a79dc4;--ac:#b197fc;--ac2:#2f2549;--bd:#3a2f57;
+--wa:#ffb347;--sel:#5b4b16;--A:#74c0fc;--B:#f783ac;
+--g1:#2a1b45;--g2:#123528;--g3:#3a2f14;--sh:0 8px 24px rgba(0,0,0,.35);
+--grad:linear-gradient(135deg,#7c3aed,#ec4899)}}
+
+/* ===== พื้นฐาน ===== */
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;color:var(--tx);font-family:'Sarabun',system-ui,sans-serif;font-size:16px;line-height:1.5;
+background:radial-gradient(900px 480px at 0% -10%,var(--g1),transparent 65%),radial-gradient(800px 460px at 105% 0%,var(--g2),transparent 60%),radial-gradient(700px 500px at 50% 110%,var(--g3),transparent 65%),var(--bg);
+background-attachment:fixed;min-height:100vh}
+::selection{background:#ffd6e7;color:#26203a}
+:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+.w{max-width:1100px;margin:0 auto;padding:18px 16px 48px}
+h1{font-size:26px;font-weight:800;letter-spacing:-.3px;margin:0 0 6px;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+h2{font-size:17px;font-weight:700;margin:0 0 10px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:20px;padding:16px;box-shadow:var(--sh)}
+.card+.card{margin-top:12px}
+.mu{color:var(--mu);font-size:14px}
+
+/* ===== หัวหน้าจอ ===== */
+.hdr{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.hdr-a{display:flex;gap:8px;flex-wrap:wrap}
+.hdr .mu{margin:4px 0 0}
+
+/* ===== ปุ่ม ===== */
+button{font:inherit;font-weight:600;cursor:pointer;border:1.5px solid var(--bd);background:var(--card);color:var(--tx);border-radius:12px;padding:9px 14px;min-height:42px;transition:transform .15s,box-shadow .15s;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 6px 14px rgba(90,60,160,.18)}
+button:active:not(:disabled){transform:translateY(0);box-shadow:none}
+button:disabled{opacity:.45;cursor:not-allowed}
+button.p{background:var(--grad);color:#fff;border:0;box-shadow:0 6px 16px rgba(139,92,246,.30)}
+button.p:hover:not(:disabled){box-shadow:0 10px 22px rgba(139,92,246,.40)}
+button.s{padding:4px 10px;font-size:13px;min-height:30px;border-radius:10px}
+button.dn{border-color:rgba(240,140,0,.45);color:var(--wa)}
+button.full{width:100%;margin-top:6px}
+
+/* ===== ฟอร์ม ===== */
+input{font:inherit;font-size:16px;padding:11px 14px;border:1.5px solid var(--bd);border-radius:12px;background:var(--card);color:var(--tx);min-width:0;flex:1 1 130px;transition:border-color .15s,box-shadow .15s}
+input:focus{outline:none;border-color:var(--ac);box-shadow:0 0 0 4px rgba(124,58,237,.15)}
+select{font:inherit;font-size:16px;padding:11px 12px;min-height:44px;border:1.5px solid var(--bd);border-radius:12px;background:var(--card);color:var(--tx)}
+select:focus{outline:none;border-color:var(--ac);box-shadow:0 0 0 4px rgba(124,58,237,.15)}
+.cf{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.cf label{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600;color:var(--mu)}
+.cf input,.cf select{width:100%;flex:none}
+
+/* ===== รายการทั่วไป ===== */
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row.sp{justify-content:space-between}
+.row.mb{margin-bottom:10px}
+.stats{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.stats span{background:var(--card);border:1px solid var(--bd);border-radius:999px;padding:5px 13px;font-size:14px;font-weight:600;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+
+/* ===== ชิปรายชื่อ ===== */
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.chip{display:inline-flex;align-items:center;gap:6px;background:rgba(139,92,246,.12);border:1px solid rgba(139,92,246,.22);border-radius:999px;padding:6px 6px 6px 14px;font-weight:600;box-shadow:0 2px 6px rgba(0,0,0,.05)}
+.chip.sm{padding:3px 4px 3px 12px;font-size:14px}
+.chips .chip:nth-child(3n){background:rgba(236,72,153,.12);border-color:rgba(236,72,153,.22)}
+.chips .chip:nth-child(3n+1){background:rgba(25,113,194,.12);border-color:rgba(25,113,194,.22)}
+.chips .chip:nth-child(3n+2){background:rgba(16,185,129,.14);border-color:rgba(16,185,129,.24)}
+.chip button{border:0;background:none;padding:2px 8px;min-height:28px;color:var(--mu);font-size:15px;box-shadow:none}
+.chip button:hover{color:#e03131;transform:none;box-shadow:none}
+
+/* ===== การ์ดสนาม ===== */
+.courts{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px;margin-bottom:18px}
+.court{position:relative;overflow:hidden;padding-top:14px}
+.court::before{content:'';position:absolute;top:0;left:0;right:0;height:5px;background:var(--grad)}
+.court h2{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:18px}
+.court .row{justify-content:center}
+.tm{display:inline-flex;align-items:center;gap:6px;background:rgba(240,140,0,.15);color:var(--wa);border-radius:999px;padding:3px 12px;font-weight:700;font-size:14px;font-variant-numeric:tabular-nums}
+.tm::before{content:'';width:8px;height:8px;border-radius:50%;background:#e03131;animation:bl 1.2s infinite}
+@keyframes bl{50%{opacity:.2}}
+
+/* ===== สนามแบด (แผนภาพ) ===== */
+.ct{position:relative;aspect-ratio:61/134;max-width:200px;margin:6px auto 12px;background:repeating-linear-gradient(0deg,#2fb877 0 12%,#27a86c 12% 24%);border:4px solid #14684a;border-radius:14px;box-shadow:inset 0 0 30px rgba(0,0,0,.25),0 6px 16px rgba(0,0,0,.22)}
+.ct svg{position:absolute;inset:0;width:100%;height:100%}
+.ct .g{position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;padding:2% 1%}
+.sl{align-self:center;justify-self:center;max-width:94%;padding:3px 8px;border-radius:999px;background:#fff;color:#1c2a24;font-size:12.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border:2px solid;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+.sl.A{border-color:#1971c2}
+.sl.B{border-color:#e64980}
+.sl.e{background:transparent;color:#fff;border:2px dashed rgba(255,255,255,.7);font-weight:400;box-shadow:none}
+.ctl{display:flex;justify-content:center;font-weight:700;font-size:13px;gap:6px}
+.ctl .A{color:var(--A)}
+.ctl .B{color:var(--B)}
+
+/* ===== ทีม A/B ===== */
+.tray{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:10px 0}
+.team{padding:12px 14px;border-radius:16px;margin:8px 0;border-left:5px solid;background:var(--bg)}
+.team.A{border-color:var(--A);background:rgba(25,113,194,.10)}
+.team.B{border-color:var(--B);background:rgba(230,73,128,.10)}
+
+/* ===== คิวผู้เล่น ===== */
+.q{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin-top:10px}
+.pl{display:flex;align-items:center;gap:10px;padding:12px 14px;min-height:62px;border:1.5px solid var(--bd);border-radius:16px;background:var(--card);cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.05);transition:transform .15s,box-shadow .15s}
+.pl:hover{transform:translateY(-2px);box-shadow:var(--sh)}
+.pl.s{background:var(--sel);border-color:var(--wa);box-shadow:0 0 0 3px rgba(240,140,0,.35)}
+.pl .n{width:32px;height:32px;border-radius:50%;background:var(--grad);color:#fff;display:grid;place-items:center;font-size:14px;font-weight:700;flex:none}
+.pl.s .n{background:var(--wa)}
+.pl b{display:block}
+.pl small{color:var(--mu)}
+.w1{color:var(--wa);font-weight:700;background:rgba(240,140,0,.15);padding:1px 8px;border-radius:8px;font-variant-numeric:tabular-nums}
+
+/* ===== หน้าสรุปค่าใช้จ่าย ===== */
+.bt{width:100%;border-collapse:collapse}
+.bt th,.bt td{padding:10px 12px;text-align:right;border-bottom:1px solid var(--bd);font-variant-numeric:tabular-nums}
+.bt th:first-child,.bt td:first-child{text-align:left}
+.bt th{color:var(--mu);font-weight:700;font-size:14px;background:rgba(124,58,237,.08)}
+.bt tbody tr:last-child td{border-bottom:0}
+.bt tbody tr:nth-child(even) td{background:rgba(124,58,237,.04)}
+.big{position:relative;overflow:hidden;background:var(--grad);border-radius:20px;padding:24px 16px;text-align:center;color:#fff;box-shadow:0 12px 28px rgba(139,92,246,.35);margin:14px 0}
+.big::after{content:'';position:absolute;top:-70px;right:-50px;width:180px;height:180px;border-radius:50%;background:rgba(255,255,255,.15)}
+.big .lbl{font-size:14px;font-weight:600;letter-spacing:.5px;opacity:.92}
+.big .num{font-size:clamp(42px,12vw,58px);font-weight:800;line-height:1.15;margin:4px 0}
+.big .sub{font-size:14px;opacity:.92}
+
+/* ===== มือถือ ===== */
+@media(max-width:640px){
+.w{padding:14px 12px 44px}
+h1{font-size:22px}
+.hdr{flex-direction:column;align-items:stretch}
+.hdr-a{width:100%}
+.hdr-a button{flex:1 1 auto}
+.row input{flex:1 1 100%}
+.row>button.p{flex:1 1 100%}
+.courts,.tray,.q{grid-template-columns:1fr}
+.card{padding:14px;border-radius:16px}
+button{min-height:44px}
+button.s{min-height:34px}
+.ct{max-width:230px}
+.bt th,.bt td{padding:9px 8px;font-size:14px}
+.stats span{padding:4px 11px;font-size:13.5px}
+}
+@media(max-width:400px){
+.cf{grid-template-columns:1fr}
+.hdr-a{flex-direction:column}
+.hdr-a button{width:100%}
+}
