@@ -7,15 +7,17 @@
 /* แถบเพิ่มรายชื่อ (ใส่ 2 ช่อง = มาเป็นคู่) */
 const addBar=lbl=>`<div class="row"><input id="n1" placeholder="${lbl||'ชื่อผู้เล่น'}" autocomplete="off"><input id="n2" placeholder="ชื่อคู่ (ถ้ามา เป็นคู่)" autocomplete="off"><button class="p" id="addb">เพิ่ม</button></div>`;
 
-/* ผูก event ของแถบเพิ่มรายชื่อ */
+/* ผูก event ของแถบเพิ่มรายชื่อ (โฟกัสเฉพาะหลังกดเพิ่ม ไม่โฟกัสทุก render) */
 function bind(){
   const i=document.getElementById('n1');
   if(!i)return;
   const j=document.getElementById('n2');
-  const go=()=>add(i.value,j.value);
+  const go=()=>{
+    add(i.value,j.value);
+    document.getElementById('n1')?.focus({preventScroll:true});
+  };
   document.getElementById('addb').onclick=go;
   i.onkeydown=j.onkeydown=e=>{if(e.key==='Enter')go()};
-  i.focus();
 }
 
 /* กล่องทีม A / B */
