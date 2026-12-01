@@ -15,7 +15,7 @@ function sample(){
   const names=['เจมส์','ปลา','นิว','มายด์','เบส','พิม','โต้ง','ฟิล์ม','แจ๊ค','กุ้ง','หมิว','ภพ','ออม','ก้อง','น้ำ','โฟล์ค','เฟิร์น','ติ๊ก','มาร์ค','ข้าว','บัง','จอย','เอ','ปุ้ย'];
   const wt=[12,12,10,10,7,7,5,5,3,2,1,.5];
   const pr={};for(let i=1;i<=20;i+=2){pr[i]=i+1;pr[i+1]=i}
-  const players=names.map((name,i)=>({id:i+1,name,st:i<12?'p':'w',since:i<12?n:n-wt[i-12]*m,games:i<12?1+(i%2):1+(i%3),waited:0,pair:pr[i+1]||null}));
+  const players=names.map((name,i)=>({id:i+1,name,st:i<12?'p':'w',since:i<12?n:n-wt[i-12]*m,games:i<12?1+(i%2):1+(i%3),waited:0,pair:pr[i+1]||null,cs:i<12?1:0}));
   const s=empty();
   s.phase='play';
   s.players=players;
@@ -29,8 +29,11 @@ let S=sample();
 try{const r=localStorage.getItem(KEY);if(r)S=JSON.parse(r)}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 
-/* ค่าตั้งค่าราคา (เก็บไว้ใน S.cfg) */
-const cfg=()=>S.cfg||(S.cfg={court:1200,sp:45,qty:12});
+/* ค่าตั้งค่าราคาและกฎการเล่น (เก็บไว้ใน S.cfg) */
+const cfg=()=>{const c=S.cfg||(S.cfg={court:1200,sp:45,qty:12});if(c.sets==null)c.sets=2;return c};
+
+/* จำนวนเซตที่บังคับให้ออกจากสนาม (ตั้งค่าได้ · ค่าเริ่มต้น 2 เซต) */
+const lim=()=>cfg().sets||2;
 
 /* ===== ตัวช่วยแปลงค่า ===== */
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));

@@ -130,6 +130,18 @@ select:focus{outline:none;border-color:var(--ac);box-shadow:0 0 0 4px rgba(124,5
 .big .num{font-size:clamp(42px,12vw,58px);font-weight:800;line-height:1.15;margin:4px 0}
 .big .sub{font-size:14px;opacity:.92}
 
+/* ===== กฎจำนวนเซต · ลำดับเรียกเข้าสนาม ===== */
+.sl i{display:block;font-style:normal;font-size:10px;font-weight:600;opacity:.8;white-space:nowrap}
+.nx .chip.go{background:var(--grad);color:#fff;border-color:transparent;box-shadow:0 4px 12px rgba(139,92,246,.35)}
+.go{background:var(--grad);color:#fff;border-radius:8px;padding:1px 8px;font-size:12px;font-weight:700}
+.mu select{padding:5px 8px;min-height:34px;font-size:14px;border-radius:10px}
+.wsel{justify-content:center;margin-bottom:8px}
+.wsel button{flex:1 1 140px}
+.picks .chip.lk{cursor:not-allowed}
+.picks .chip.w{background:rgba(240,184,0,.22);border-color:rgba(240,184,0,.6);box-shadow:0 0 0 3px rgba(240,184,0,.25)}
+.picks .chip.w small{background:var(--grad);color:#fff}
+.chip.on{outline:3px solid var(--ac);outline-offset:1px}
+
 /* ===== มือถือ ===== */
 @media(max-width:640px){
 .w{padding:14px 12px 44px}

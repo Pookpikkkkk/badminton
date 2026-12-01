@@ -17,7 +17,7 @@ function units(){
 
 /* ===== เพิ่ม / ลบ รายชื่อ ===== */
 function mk(name){
-  const p={id:S.id++,name,st:'w',since:Date.now(),games:0,waited:0,pair:null};
+  const p={id:S.id++,name,st:'w',since:Date.now(),games:0,waited:0,pair:null,cs:0};
   S.players.push(p);
   return p;
 }
@@ -38,7 +38,7 @@ function del(id){
 }
 function start(){
   const n=Date.now();
-  S.players.forEach(p=>p.since=n);
+  S.players.forEach(p=>{p.since=n;p.cs=0});
   S.phase='play';
   save();render();
 }
@@ -65,13 +65,32 @@ function clk(id){
 function filled(c){return c.p.filter(Boolean).length}
 function need(c){return 4-filled(c)}
 
+/* ===== กฎจำนวนเซต: เล่นครบ N เซตต้องออกทันที (ทีมชนะเลือกเล่นต่อได้) ===== */
+function setSets(v){cfg().sets=Math.min(9,Math.max(1,+v||2));save();render()}
+/* ทีมของผู้เล่นในสนาม: 0 = ทีม A (ช่อง 0,1) · 1 = ทีม B (ช่อง 2,3) */
+const sideOf=(c,id)=>c.p.indexOf(id)<2?0:1;
+/* true = เพิ่งเล่นครบโควตาเซตแล้วและไม่ใช่ทีมชนะ → ออกทันที เลือกอยู่ต่อไม่ได้ */
+function locked(c,id){const p=P(id);return !!p&&(p.cs||0)+1>=lim()&&c.w!==sideOf(c,id)}
+
 function assign(ci){
   const c=S.courts[ci],d=need(c),n=Date.now();
-  if(sel().length<d)return;
-  const ids=sel().slice(0,d),used=new Set(ids);
-  ids.forEach(id=>{const p=P(id);p.waited+=n-p.since;p.st='p'});
+  if(!d||!sel().length)return;
+  /* จัดกลุ่มคนที่เลือก (คู่ที่จับไว้ไม่ถูกแยกจากกัน · กลุ่มใหญ่ก่อน) */
+  const groups=[],seen=new Set();
+  sel().forEach(id=>{
+    if(seen.has(id))return;
+    seen.add(id);
+    const p=P(id),qid=p.pair&&sel().includes(p.pair)?p.pair:null;
+    if(qid){seen.add(qid);groups.push([id,qid])}else groups.push([id]);
+  });
+  groups.sort((a,b)=>b.length-a.length);
+  const ids=[];
+  groups.forEach(g=>{if(ids.length+g.length<=d)ids.push(...g)});           /* เติมด้วยกลุ่มที่พอลงได้ */
+  groups.forEach(g=>g.forEach(id=>{if(ids.length<d&&!ids.includes(id))ids.push(id)})); /* ยังขาด → เติมทีละคน */
+  const used=new Set(ids);
+  ids.forEach(id=>{const p=P(id);if(!p)return;p.waited+=n-p.since;p.st='p';p.cs=0});
   for(let i=0;i<4&&ids.length;i++)if(!c.p[i])c.p[i]=ids.shift(); // เติมเฉพาะช่องว่าง
-  c.fin=false;c.out=[];
+  c.fin=false;c.out=[];c.w=null;
   c.t=filled(c)===4?n:0;
   S.A=S.A.filter(x=>!used.has(x));
   S.B=S.B.filter(x=>!used.has(x));
@@ -84,34 +103,46 @@ function auto(ci){
   assign(ci);
 }
 
-/* กด "จบเกม" → เข้าโหมดเลือกว่าใครออก ใครเล่นต่อ */
+/* กด "จบเกม" → เข้าโหมดเลือกทีมชนะ และว่าใครออก ใครเล่นต่อ */
 function done(ci){
   const c=S.courts[ci];
   if(filled(c)!==4)return;
   c.fin=true;
+  c.w=null;
   c.out=c.p.slice(); // เริ่มต้น: ทุกคนออก (เหมือนเดิม)
   save();render();
 }
+/* เลือกทีมชนะ: คู่ชนะเลือกเล่นต่อได้เรื่อยๆ · ทีมอื่นออก (ครบโควตา = ออกทันที) */
+function win(ci,s){
+  const c=S.courts[ci];
+  c.w=c.w===s?null:s;
+  c.out=c.w==null?c.p.slice():c.p.filter(id=>id&&c.w!==sideOf(c,id));
+  save();render();
+}
 function tog(ci,id){
-  const o=S.courts[ci].out,k=o.indexOf(id);
+  const c=S.courts[ci];
+  if(locked(c,id))return; // ครบโควตาเซตแล้ว → ออกทันที เลือกอยู่ต่อไม่ได้
+  const o=c.out||[],k=o.indexOf(id);
   if(k<0)o.push(id);else o.splice(k,1);
   save();render();
 }
 function allOut(ci){S.courts[ci].out=S.courts[ci].p.slice();save();render()}
-function noneOut(ci){S.courts[ci].out=[];save();render()}
+function noneOut(ci){const c=S.courts[ci];c.out=c.p.filter(id=>id&&locked(c,id));save();render()}
 
-/* ยืนยัน: คนที่เลือก = ออกจากสนามกลับคิว · คนที่ไม่เลือก = ค้างเล่นต่อรอบหน้า */
+/* ยืนยัน: คนที่เลือก = ออกจากสนามกลับคิว · คนที่ไม่เลือก = ค้างเล่นต่อรอบหน้า
+   บังคับเพิ่ม: ครบโควตาเซตและไม่ใช่ทีมชนะ = ออกเสมอ */
 function finDone(ci){
-  const c=S.courts[ci],n=Date.now(),out=c.out||[];
+  const c=S.courts[ci],n=Date.now(),out=new Set(c.out||[]);
+  c.p.forEach(id=>{if(id&&locked(c,id))out.add(id)});
   c.p.forEach(id=>{
     if(!id)return;
     const p=P(id);if(!p)return;
-    p.games++;
-    if(out.includes(id)){p.st='w';p.since=n}
+    p.games++;p.cs=(p.cs||0)+1;
+    if(out.has(id)){p.st='w';p.since=n;p.cs=0} // ออก = กลับคิว เริ่มนับเซตใหม่
     else p.st='p';
   });
-  c.p=c.p.map(id=>out.includes(id)?null:id);
-  c.fin=false;c.out=[];
+  c.p=c.p.map(id=>out.has(id)?null:id);
+  c.fin=false;c.out=[];c.w=null;
   c.t=filled(c)===4?n:0;
   save();render();
 }
@@ -119,6 +150,19 @@ function finDone(ci){
 /* ===== คู่ประจำ ===== */
 function link(a,b){P(a).pair=b;P(b).pair=a;save();render()}
 function unlink(id){const p=P(id),q=P(p.pair);p.pair=null;if(q)q.pair=null;save();render()}
+
+/* ===== จับคู่ก่อนเริ่มเล่น: แตะผู้เล่น 2 คนที่ยังไม่มีคู่ ===== */
+let pk=null;
+function pick(id){
+  if(pk==null)pk=id;
+  else if(pk===id)pk=null;
+  else{
+    const a=P(pk),b=P(id);
+    if(a&&b&&!a.pair&&!b.pair){a.pair=b.id;b.pair=a.id;save()}
+    pk=null;
+  }
+  render();
+}
 
 /* ===== เพิ่ม / ลบ สนาม ===== */
 function addCourt(){S.courts.push({p:[],t:0});save();render()}
