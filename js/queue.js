@@ -65,12 +65,19 @@ function clk(id){
 function filled(c){return c.p.filter(Boolean).length}
 function need(c){return 4-filled(c)}
 
-/* ===== กฎจำนวนเซต: เล่นครบ N เซตต้องออกทันที (ทีมชนะเลือกเล่นต่อได้) ===== */
+/* ===== กฎจำนวนเซตและหมวดการเล่น ===== */
 function setSets(v){cfg().sets=Math.min(9,Math.max(1,+v||2));save();render()}
+function setMode(v){cfg().mode=v==='cap'?'cap':'winner';save();render()}
 /* ทีมของผู้เล่นในสนาม: 0 = ทีม A (ช่อง 0,1) · 1 = ทีม B (ช่อง 2,3) */
 const sideOf=(c,id)=>c.p.indexOf(id)<2?0:1;
-/* true = เพิ่งเล่นครบโควตาเซตแล้วและไม่ใช่ทีมชนะ → ออกทันที เลือกอยู่ต่อไม่ได้ */
-function locked(c,id){const p=P(id);return !!p&&(p.cs||0)+1>=lim()&&c.w!==sideOf(c,id)}
+/* true = เล่นครบโควตาเซตแล้วและหมวดการเล่นบังคับ → ออกทันที เลือกอยู่ต่อไม่ได้
+   · หมวด 'cap'    : ทุกคู่รวมทีมชนะ ครบ N เซต = ออก
+   · หมวด 'winner' : ทีมชนะเลือกเล่นต่อได้เรื่อยๆ ทีมอื่นครบ N เซต = ออก */
+function locked(c,id){
+  const p=P(id);if(!p)return false;
+  if((p.cs||0)+1<lim())return false;
+  return mode()==='cap'||c.w!==sideOf(c,id);
+}
 
 function assign(ci){
   const c=S.courts[ci],d=need(c),n=Date.now();

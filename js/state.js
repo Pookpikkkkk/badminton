@@ -30,10 +30,13 @@ try{const r=localStorage.getItem(KEY);if(r)S=JSON.parse(r)}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 
 /* ค่าตั้งค่าราคาและกฎการเล่น (เก็บไว้ใน S.cfg) */
-const cfg=()=>{const c=S.cfg||(S.cfg={court:1200,sp:45,qty:12});if(c.sets==null)c.sets=2;return c};
+const cfg=()=>{const c=S.cfg||(S.cfg={court:1200,sp:45,qty:12});if(c.sets==null)c.sets=2;if(c.mode==null)c.mode='winner';return c};
 
 /* จำนวนเซตที่บังคับให้ออกจากสนาม (ตั้งค่าได้ · ค่าเริ่มต้น 2 เซต) */
 const lim=()=>cfg().sets||2;
+
+/* หมวดการเล่น: 'cap' = เล่นครบ N เซตแล้วออกทุกคู่ · 'winner' = ชนะแล้วอยู่ต่อเรื่อยๆ */
+const mode=()=>cfg().mode||'winner';
 
 /* ===== ตัวช่วยแปลงค่า ===== */
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));

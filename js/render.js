@@ -28,7 +28,8 @@ function ct(a,b){
   const s=(id,t)=>{
     if(!id)return'<div class="sl e">ว่าง</div>';
     const n=(P(id).cs||0)+1,L=lim();
-    return `<div class="sl ${t}">${nm(id)}<i>${n<=L?'เซต '+n+'/'+L:'เซต '+n+' · ชนะเล่นต่อ'}</i></div>`;
+    const tag=n<=L?'เซต '+n+'/'+L:(mode()==='cap'?'เซต '+n+' · เกินโควตา':'เซต '+n+' · ชนะเล่นต่อ');
+    return `<div class="sl ${t}">${nm(id)}<i>${tag}</i></div>`;
   };
   return `<div class="ctl"><span class="A">ทีม A</span></div><div class="ct"><svg viewBox="0 0 61 134" preserveAspectRatio="none"><g fill="none" stroke="#fff" stroke-width=".8"><rect x=".5" y=".5" width="60" height="133"/><path d="M4.6 0V134M56.4 0V134M0 7.6H61M0 126.4H61M4.6 47.2H56.4M4.6 86.8H56.4M30.5 0V47.2M30.5 86.8V134"/></g><path d="M0 67H61" stroke="#fff" stroke-width="2" stroke-dasharray="2 1.5"/></svg><div class="g">${s(a[0],'A')}${s(a[1],'A')}${s(b[0],'B')}${s(b[1],'B')}</div></div><div class="ctl"><span class="B">ทีม B</span></div>`;
 }
@@ -54,17 +55,21 @@ function viewSetup(){
 function courtCard(c,i,n){
   /* จบเกมแล้ว → เลือกทีมชนะ และคนออก / เล่นต่อ */
   if(c.fin){
-    const out=c.out||[],L=lim();
+    const out=c.out||[],L=lim(),M=mode();
     const outs=new Set(out);c.p.forEach(id=>id&&locked(c,id)&&outs.add(id));
     const picks=c.p.map(id=>{
       const lk=locked(c,id),inO=outs.has(id),isW=c.w===sideOf(c,id);
-      const st=lk?`ครบ ${L} เซต → ออกทันที`:(inO?'⬅ ออก':(isW?'🏆 ชนะ · เล่นต่อได้เรื่อยๆ':'อยู่ เล่นต่อ'));
+      const wt=M==='cap'?`อยู่ต่อได้ถึง ${L} เซต`:'เล่นต่อได้เรื่อยๆ';
+      const st=lk?`ครบ ${L} เซต → ออกทันที`:(inO?'⬅ ออก':(isW?`🏆 ชนะ · ${wt}`:'อยู่ เล่นต่อ'));
       return `<span class="chip${inO?' x':''}${lk?' lk':''}${isW&&!inO?' w':''}" ${lk?'':`onclick="tog(${i},${id})"`}>${nm(id)}<small>${st}</small></span>`;
     }).join('');
+    const rule=M==='cap'
+      ?`ทุกคู่ครบ ${L} เซต (รวมทีมชนะ) <b>ออกทันที</b> · ออก ${outs.size}/4 คน`
+      :`ทีมชนะ = เลือกเล่นต่อได้เรื่อยๆ · คู่ที่ครบ ${L} เซต (ไม่ใช่ทีมชนะ) <b>ออกทันที</b> · ออก ${outs.size}/4 คน`;
     return `<div class="card court"><h2>สนาม ${i+1} <span class="mu">จบเกม — เลือกทีมชนะ</span></h2>
 ${ct([c.p[0],c.p[1]],[c.p[2],c.p[3]])}
 <div class="row wsel"><button class="${c.w===0?'p':''}" onclick="win(${i},0)">🏆 ทีม A ชนะ</button><button class="${c.w===1?'p':''}" onclick="win(${i},1)">🏆 ทีม B ชนะ</button></div>
-<p class="mu" style="margin:0 0 8px">ทีมชนะ = เลือกเล่นต่อได้เรื่อยๆ · คู่ที่ครบ ${L} เซต (ไม่ใช่ทีมชนะ) <b>ออกทันที</b> · ออก ${outs.size}/4 คน</p>
+<p class="mu" style="margin:0 0 8px">${rule}</p>
 <div class="picks">${picks}</div>
 <div class="row"><button class="s" onclick="allOut(${i})">✅ เลือกออกทั้งหมด</button><button class="s" onclick="noneOut(${i})">⏸ อยู่เล่นต่อทั้งหมด</button></div>
 <button class="p full" onclick="finDone(${i})">ยืนยัน · ออก ${outs.size} คน · เล่นต่อ ${4-outs.size} คน</button></div>`;
@@ -79,13 +84,27 @@ ${ct([c.p[0],c.p[1]],[c.p[2],c.p[3]])}
 <button class="s" ${S.courts.length<2?'disabled':''} onclick="delCourt(${i})">🗑 ลบสนาม</button></div></div>`;
   }
   const m=Math.max(...c.p.filter(Boolean).map(id=>(P(id).cs||0)+1)),L=lim();
+  const note=m<=L?'· เล่นครบ '+L+' เซต = ออกทันที':(mode()==='cap'?'· เกินโควตา → ต้องออกทันที':'· เกินโควตา (คู่ชนะเล่นต่อได้)');
   return `<div class="card court"><h2>สนาม ${i+1} <span class="tm" data-t="${c.t}">${fmt(Date.now()-c.t)}</span></h2>
 ${ct([c.p[0],c.p[1]],[c.p[2],c.p[3]])}
-<p class="mu" style="margin:0 0 8px;text-align:center">กำลังเล่นเซตที่ <b>${m}</b> ${m<=L?`· เล่นครบ ${L} เซต = ออกทันที`:'· เกินโควตา (คู่ชนะเล่นต่อได้)'}</p>
+<p class="mu" style="margin:0 0 8px;text-align:center">กำลังเล่นเซตที่ <b>${m}</b> ${note}</p>
 <button class="p full" onclick="done(${i})">จบเกม / เลือกทีมชนะและคนออกจากสนาม</button></div>`;
 }
 
 /* ===== หน้าจอ: จัดคิว ===== */
+
+/* การ์ดเลือกหมวดการเล่น (โหลดวิธีเล่น) */
+function modeCard(){
+  const M=mode(),L=lim();
+  return `<div class="card rules"><h2>🎮 หมวดการเล่น — เลือกวิธีเล่น</h2>
+<div class="modes">
+<button class="md${M==='cap'?' on':''}" onclick="setMode('cap')">🎯 เล่นครบ ${L} เซตแล้วออก<small>ทุกคู่รวมทีมชนะ · ครบโควตา = ออกทันที ไม่มีข้อยกเว้น</small></button>
+<button class="md${M==='winner'?' on':''}" onclick="setMode('winner')">🏆 ชนะแล้วอยู่ต่อเรื่อยๆ<small>ทีมชนะเลือกเล่นต่อได้ไม่จำกัด · ทีมอื่นครบ ${L} เซตออก</small></button>
+</div>
+<div class="row"><span class="mu">🔢 กำหนดจำนวนเซตที่บังคับออก:</span>
+<select onchange="setSets(this.value)">${[1,2,3,4,5].map(k=>`<option value="${k}"${k===L?' selected':''}>${k}</option>`).join('')}</select>
+<span class="mu">เซต · ${M==='cap'?'ใช้กับทุกคู่':'ใช้กับทีมที่ไม่ใช่ผู้ชนะ'}</span></div></div>`;
+}
 
 /* แถบลำดับเรียกคู่เข้าสนามต่อไป */
 function nextUp(u){
@@ -101,12 +120,11 @@ function viewPlay(){
   const playing=S.players.filter(p=>p.st==='p').length;
   const vac=S.courts.some(c=>filled(c)<4);
   return `<header class="hdr"><div><h1>🏸 จัดคิวแบดมินตัน</h1>
-<div class="stats"><span>🟢 กำลังเล่น ${playing}</span><span>⏳ รอคิว ${waiting().length}</span><span>👥 ทั้งหมด ${S.players.length}</span></div></div>
+<div class="stats"><span>🟢 กำลังเล่น ${playing}</span><span>⏳ รอคิว ${waiting().length}</span><span>👥 ทั้งหมด ${S.players.length}</span><span>🎮 ${mode()==='cap'?`เล่น ${lim()} เซตแล้วออก`:'ชนะอยู่ต่อเรื่อยๆ'}</span></div></div>
 <div class="hdr-a"><button class="p" onclick="S.phase='bill';save();render()">💰 สรุปค่าใช้จ่าย</button><button onclick="S.phase='setup';save();render()">แก้ไขรายชื่อ</button><button class="dn" onclick="reset()">ล้างทั้งหมด</button></div></header>
 
-<div class="row mb"><button class="p" onclick="addCourt()">+ เพิ่มสนาม</button>
-<span class="mu">📋 เล่น <select onchange="setSets(this.value)">${[1,2,3,4,5].map(k=>`<option value="${k}"${k===lim()?' selected':''}>${k}</option>`).join('')}</select> เซตแล้วออก · ครบโควตาออกทันที (ทีมชนะเลือกเล่นต่อได้)</span>
-<span class="mu">มี ${S.courts.length} สนาม · ลบได้เฉพาะสนามที่ว่าง</span></div>
+${modeCard()}
+<div class="row mb"><button class="p" onclick="addCourt()">+ เพิ่มสนาม</button><span class="mu">มี ${S.courts.length} สนาม · ลบได้เฉพาะสนามที่ว่าง</span></div>
 ${nextUp(u)}
 <div class="courts">${S.courts.map((c,i)=>courtCard(c,i,n)).join('')}</div>
 

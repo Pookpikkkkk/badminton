@@ -130,7 +130,14 @@ select:focus{outline:none;border-color:var(--ac);box-shadow:0 0 0 4px rgba(124,5
 .big .num{font-size:clamp(42px,12vw,58px);font-weight:800;line-height:1.15;margin:4px 0}
 .big .sub{font-size:14px;opacity:.92}
 
-/* ===== กฎจำนวนเซต · ลำดับเรียกเข้าสนาม ===== */
+/* ===== กฎจำนวนเซต · หมวดการเล่น · ลำดับเรียกเข้าสนาม ===== */
+.rules h2{margin-bottom:8px}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 12px}
+.md{text-align:left;padding:12px 14px;border-radius:14px;border:2px solid var(--bd);background:var(--bg);line-height:1.35;white-space:normal}
+.md small{display:block;font-size:12.5px;font-weight:500;color:var(--mu);margin-top:5px}
+.md.on{border-color:transparent;background:var(--grad);color:#fff;box-shadow:0 8px 18px rgba(139,92,246,.35)}
+.md.on small{color:rgba(255,255,255,.92)}
+.md.on:hover:not(:disabled){box-shadow:0 12px 24px rgba(139,92,246,.45)}
 .sl i{display:block;font-style:normal;font-size:10px;font-weight:600;opacity:.8;white-space:nowrap}
 .nx .chip.go{background:var(--grad);color:#fff;border-color:transparent;box-shadow:0 4px 12px rgba(139,92,246,.35)}
 .go{background:var(--grad);color:#fff;border-radius:8px;padding:1px 8px;font-size:12px;font-weight:700}
@@ -151,7 +158,7 @@ h1{font-size:22px}
 .hdr-a button{flex:1 1 auto}
 .row input{flex:1 1 100%}
 .row>button.p{flex:1 1 100%}
-.courts,.tray,.q{grid-template-columns:1fr}
+.courts,.tray,.q,.modes{grid-template-columns:1fr}
 .card{padding:14px;border-radius:16px}
 button{min-height:44px}
 button.s{min-height:34px}
