@@ -165,9 +165,24 @@ button.s{min-height:34px}
 .ct{max-width:230px}
 .bt th,.bt td{padding:9px 8px;font-size:14px}
 .stats span{padding:4px 11px;font-size:13.5px}
+/* แตะง่ายขึ้น + ตัวอักษรไม่เล็กเกินไป */
+.md{padding:13px 14px}
+.court h2{font-size:16px}
+.tm{padding:2px 9px;font-size:13px}
+.picks .chip{max-width:100%}
+.picks .chip small{white-space:normal}
+/* iOS Safari: พื้นหลัง fixed มีปัญหา · ความสูงหน้าจอมีแถบเครื่องมือ */
+body{background-attachment:scroll;min-height:100dvh}
 }
 @media(max-width:400px){
 .cf{grid-template-columns:1fr}
 .hdr-a{flex-direction:column}
 .hdr-a button{width:100%}
+.ct{max-width:205px}
+.sl{font-size:11.5px;padding:2px 6px}
+/* ชิปสถานะตอนจบเกม: กินเต็มความกว้าง อ่านง่ายบนจอบาง */
+.picks{gap:6px}
+.picks .chip{width:100%;justify-content:space-between}
+.wsel button{flex:1 1 100%}
+.stats span{font-size:13px;padding:4px 10px}
 }
